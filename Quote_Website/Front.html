@@ -1,0 +1,273 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Love Quotes</title>
+
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+
+            font-family: Arial, sans-serif;
+
+            background: linear-gradient(135deg, #ffe4ec, #f8d7ff);
+            color: #333;
+        }
+
+        .container {
+            width: min(90%, 700px);
+            text-align: center;
+        }
+
+        .title {
+            font-size: 3rem;
+            margin-bottom: 10px;
+            color: #c73866;
+        }
+
+        .subtitle {
+            color: #777;
+            margin-bottom: 35px;
+        }
+
+        .quote-card {
+            background: rgba(255, 255, 255, 0.9);
+            padding: 45px 40px;
+            border-radius: 25px;
+
+            box-shadow: 0 15px 40px rgba(120, 50, 80, 0.15);
+
+            min-height: 260px;
+
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+        }
+
+        .heart {
+            font-size: 2rem;
+            margin-bottom: 20px;
+        }
+
+        .quote {
+            font-size: 1.8rem;
+            line-height: 1.5;
+            font-style: italic;
+            margin-bottom: 20px;
+        }
+
+        .author {
+            color: #c73866;
+            font-weight: bold;
+            font-size: 1.1rem;
+        }
+
+        .buttons {
+            display: flex;
+            justify-content: center;
+            gap: 15px;
+            margin-top: 25px;
+        }
+
+        button {
+            border: none;
+            padding: 13px 24px;
+            border-radius: 50px;
+
+            font-size: 1rem;
+            font-weight: bold;
+
+            cursor: pointer;
+            transition: 0.2s ease;
+        }
+
+        .new-quote {
+            background: #c73866;
+            color: white;
+        }
+
+        .copy {
+            background: white;
+            color: #c73866;
+            border: 2px solid #c73866;
+        }
+
+        button:hover {
+            transform: translateY(-2px);
+            opacity: 0.9;
+        }
+
+        button:active {
+            transform: translateY(0);
+        }
+
+        .loading {
+            opacity: 0.5;
+        }
+
+        .footer {
+            margin-top: 25px;
+            font-size: 0.85rem;
+            color: #888;
+        }
+
+        @media (max-width: 600px) {
+            .title {
+                font-size: 2.3rem;
+            }
+
+            .quote-card {
+                padding: 35px 25px;
+            }
+
+            .quote {
+                font-size: 1.4rem;
+            }
+
+            .buttons {
+                flex-direction: column;
+            }
+
+            button {
+                width: 100%;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    <main class="container">
+
+        <h1 class="title">♡ Love Quotes</h1>
+
+        <p class="subtitle">
+            A little love, one quote at a time.
+        </p>
+
+        <section class="quote-card">
+
+            <div class="heart">♥</div>
+
+            <p class="quote" id="quote">
+                Loading...
+            </p>
+
+            <p class="author" id="author">
+                —
+            </p>
+
+        </section>
+
+        <div class="buttons">
+
+            <button class="new-quote" id="newQuote">
+                ♡ New Quote
+            </button>
+
+            <button class="copy" id="copyQuote">
+                Copy Quote
+            </button>
+
+        </div>
+
+        <p class="footer">
+            Quotes provided by Quotable
+        </p>
+
+    </main>
+
+    <script>
+        const quoteElement = document.getElementById("quote");
+        const authorElement = document.getElementById("author");
+        const newQuoteButton = document.getElementById("newQuote");
+        const copyButton = document.getElementById("copyQuote");
+
+        let currentQuote = "";
+        let currentAuthor = "";
+
+        async function getQuote() {
+
+            quoteElement.classList.add("loading");
+            quoteElement.textContent = "Finding something beautiful...";
+            authorElement.textContent = "";
+
+            try {
+
+                const response = await fetch(
+                    "https://api.quotable.io/quotes/random?tags=love"
+                );
+
+                if (!response.ok) {
+                    throw new Error("Failed to fetch quote");
+                }
+
+                const data = await response.json();
+
+                const quote = data[0];
+
+                currentQuote = quote.content;
+                currentAuthor = quote.author;
+
+                quoteElement.textContent = `"${currentQuote}"`;
+                authorElement.textContent = `— ${currentAuthor}`;
+
+            } catch (error) {
+
+                quoteElement.textContent =
+                    '"Love is not something you find. Love is something you build."';
+
+                authorElement.textContent = "— Unknown";
+
+                currentQuote =
+                    "Love is not something you find. Love is something you build.";
+
+                currentAuthor = "Unknown";
+
+            }
+
+            quoteElement.classList.remove("loading");
+        }
+
+        newQuoteButton.addEventListener("click", getQuote);
+
+        copyButton.addEventListener("click", async () => {
+
+            if (!currentQuote) return;
+
+            const text = `"${currentQuote}" — ${currentAuthor}`;
+
+            try {
+
+                await navigator.clipboard.writeText(text);
+
+                copyButton.textContent = "✓ Copied!";
+
+                setTimeout(() => {
+                    copyButton.textContent = "Copy Quote";
+                }, 1500);
+
+            } catch (error) {
+
+                alert("Unable to copy quote.");
+
+            }
+        });
+
+        // Load a quote when the page opens
+        getQuote();
+    </script>
+
+</body>
+</html>
